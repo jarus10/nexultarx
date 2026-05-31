@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI  NEXULTARX| COMMAND CENTER</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Inter:wght@400;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --bg-main: #0a0c10;
+            --bg-sidebar: #010409;
+            --bg-card: #161b22;
+            --accent-blue: #58a6ff;
+            --accent-red: #f85149;
+            --accent-yellow: #d29922;
+            --text-white: #ffffff;
+            --text-dim: #c9d1d9;
+        }
+
+        body { background: var(--bg-main); color: var(--text-white); font-family: 'Inter', sans-serif; margin: 0; }
+        
+        /* SIDEBAR - HIGH VISIBILITY */
+        .sidebar {
+            height: 100vh; width: 280px; position: fixed;
+            background: var(--bg-sidebar); border-right: 1px solid #30363d;
+            padding: 30px 20px; z-index: 100;
+        }
+
+        .section-label { 
+            color: var(--accent-blue) !important; font-weight: 800; font-size: 0.9rem; 
+            text-transform: uppercase; letter-spacing: 1.5px; margin-top: 35px; margin-bottom: 15px; display: block;
+        }
+
+        .ai-config-box {
+            background: #0d1117; border: 1px solid #30363d; border-radius: 8px; 
+            padding: 15px; border-left: 4px solid var(--accent-blue);
+        }
+
+        .ai-config-box b { color: var(--text-white); font-weight: 700; }
+
+        .main-content { margin-left: 280px; padding: 40px; }
+
+        /* KPI CARDS */
+        .soc-card {
+            background: var(--bg-card); border: 1px solid #30363d; border-radius: 12px; padding: 25px;
+        }
+
+        .stat-label { color: var(--accent-blue); font-weight: 800; font-size: 0.75rem; text-transform: uppercase; }
+        .stat-value { font-family: 'JetBrains Mono', monospace; font-size: 2.8rem; font-weight: 800; }
+
+        /* SCAN CONTAINER - VERSION COLUMN FIX */
+        .scan-container {
+            height: 380px; overflow-y: auto; background: #0d1117; border-radius: 8px; border: 1px solid #30363d;
+        }
+        .service-row {
+            display: grid; 
+            grid-template-columns: 80px 120px 1fr; /* Fixed columns for Port, Name, Version */
+            padding: 12px 15px; border-bottom: 1px solid #21262d; font-size: 0.85rem; align-items: center;
+        }
+        .version-col { color: #8b949e; font-style: italic; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-left: 10px; }
+
+        /* TABLE */
+        .table { color: var(--text-dim) !important; border-collapse: separate; border-spacing: 0 8px; }
+        .table thead th { border: none; color: var(--accent-blue); font-size: 0.7rem; }
+        .table tbody tr { background: var(--bg-card); }
+        .table td { border: none; padding: 15px; vertical-align: middle; }
+
+        .badge-threat { background: var(--accent-red); color: white; padding: 6px 12px; border-radius: 4px; font-weight: 800; font-size: 0.7rem; }
+        
+        .progress-label { color: var(--text-white); font-weight: 700; font-size: 0.85rem; display: flex; justify-content: space-between; }
+    </style>
+</head>
+<body>
+
+<div class="sidebar">
+    <h2 class="mb-4 text-info font-monospace"><i class="fa-solid fa-microchip"></i> NEXULTARX</h2>
+    
+    <span class="section-label">AI ENGINE STATUS</span>
+    <div class="ai-config-box">
+        <div class="mb-2">Model: <b>{{ ai_config.model }}</b></div>
+        <div class="mb-2">Accuracy: <b class="text-success">{{ ai_config.accuracy }}</b></div>
+        <div class="mb-2">Status: <b class="text-success">{{ ai_config.status }}</b></div>
+    </div>
+
+    <span class="section-label">NETWORK HEALTH</span>
+    <div class="mb-3">
+        <div class="progress-label"><span>CPU USAGE</span><span id="cpu-text" class="text-info">0%</span></div>
+        <div class="progress mt-1" style="height: 6px; background: #30363d;"><div id="cpu-bar" class="progress-bar bg-info" style="width: 0%"></div></div>
+    </div>
+    <div class="mb-3">
+        <div class="progress-label"><span>RAM USAGE</span><span id="ram-text" class="text-success">0%</span></div>
+        <div class="progress mt-1" style="height: 6px; background: #30363d;"><div id="ram-bar" class="progress-bar bg-success" style="width: 0%"></div></div>
+    </div>
+
+    <span class="section-label">LAB CONNECTIVITY</span>
+    <div class="text-success small fw-bold"><i class="fa-solid fa-wifi"></i> VM TARGET REACHABLE</div>
+</div>
+
+<div class="main-content">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="fw-bolder">Security Command Center</h1>
+        <div class="badge bg-dark border border-secondary px-3 py-2">NODE: 192.168.56.101</div>
+    </div>
+
+    <!-- KPI ROW -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-4">
+            <div class="soc-card" style="border-top: 4px solid var(--accent-blue);">
+                <div class="stat-label">Processed Traffic</div>
+                <div id="stat-total" class="stat-value text-white">0</div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="soc-card" style="border-top: 4px solid var(--accent-red);">
+                <div class="stat-label text-danger">Threats Identified</div>
+                <div id="stat-anomalies" class="stat-value text-danger">0</div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="soc-card" style="border-top: 4px solid var(--accent-yellow);">
+                <div class="stat-label text-warning">Vuln Services</div>
+                <div class="stat-value text-warning">{{ open_ports }}</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4 mb-4">
+        <!-- AI CHART -->
+        <div class="col-md-7">
+            <div class="soc-card h-100">
+                <div class="stat-label mb-3">AI Entropy Baseline</div>
+                <div style="height: 300px;"><canvas id="entropyChart"></canvas></div>
+            </div>
+        </div>
+        <!-- VULN SCAN FIX -->
+        <div class="col-md-5">
+            <div class="soc-card h-100">
+                <div class="stat-label mb-3">Service Inventory (Nmap)</div>
+                <div class="scan-container">
+                    <div class="service-row text-info fw-bold bg-dark" style="position: sticky; top:0;">
+                        <span>PORT</span><span>SERVICE</span><span>VERSION</span>
+                    </div>
+                    {% for service in services %}
+                    <div class="service-row">
+                        <span class="text-white"><b>{{ service.port }}</b></span>
+                        <span class="text-info fw-bold">{{ service.name.upper() }}</span>
+                        <span class="version-col">{{ service.version }}</span>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- INCIDENT TABLE -->
+    <h3 class="fw-bold mb-3 mt-5">Security Incident Stream</h3>
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Source IP</th>
+                <th>Target</th>
+                <th>Protocol</th>
+                <th>TCP Flags</th>
+                <th>Entropy</th>
+                <th>Severity</th>
+            </tr>
+        </thead>
+        <tbody id="alert-table-body"></tbody>
+    </table>
+</div>
+
+<script>
+    const ctx = document.getElementById('entropyChart').getContext('2d');
+    const entropyChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: [],
+            datasets: [{
+                label: 'Entropy',
+                data: [],
+                borderColor: '#58a6ff',
+                backgroundColor: 'rgba(88, 166, 255, 0.05)',
+                borderWidth: 3,
+                tension: 0.4,
+                fill: true,
+                pointRadius: 0
+            }]
+        },
+        options: {
+            responsive: true, maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+                y: { grid: { color: '#21262d' }, ticks: { color: '#8b949e' } },
+                x: { display: false }
+            }
+        }
+    });
+
+    function update() {
+        fetch('/api/update')
+            .then(res => res.json())
+            .then(data => {
+                document.getElementById('stat-total').innerText = data.total;
+                document.getElementById('stat-anomalies').innerText = data.anomalies;
+                document.getElementById('cpu-bar').style.width = data.cpu + "%";
+                document.getElementById('cpu-text').innerText = data.cpu + "%";
+                document.getElementById('ram-bar').style.width = data.ram + "%";
+                document.getElementById('ram-text').innerText = data.ram + "%";
+
+                entropyChart.data.labels = data.chart_labels;
+                entropyChart.data.datasets[0].data = data.chart_data;
+                entropyChart.update('none');
+
+                const tbody = document.getElementById('alert-table-body');
+                tbody.innerHTML = '';
+                data.alerts.forEach(pkt => {
+                    tbody.innerHTML += `<tr>
+                        <td class="text-info font-monospace fw-bold">${pkt.src_ip}</td>
+                        <td class="text-white font-monospace">${pkt.dst_ip}</td>
+                        <td><span class="badge bg-primary px-3">${pkt.protocol}</span></td>
+                        <td><code class="text-warning fw-bold">${pkt.tcp_flags}</code></td>
+                        <td class="text-danger fw-bold">${pkt.entropy.toFixed(2)}</td>
+                        <td><span class="badge-threat">CRITICAL</span></td>
+                    </tr>`;
+                });
+            });
+    }
+
+    setInterval(update, 2000);
+    update();
+</script>
+</body>
+</html>
